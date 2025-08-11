@@ -22,7 +22,7 @@ class ChatHandler:
         self.llm = ChatOpenAI(
             model="gpt-4o",
             temperature=0,
-            api_key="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"
+            api_key="key"
         )
         self.shopify_tools = ShopifyTools()
         self.tools = self.shopify_tools.get_tools()
