@@ -13,16 +13,20 @@ from langchain.prompts import ChatPromptTemplate, MessagesPlaceholder
 
 from tools.shopify_tools import ShopifyTools
 from models.chat_message import ChatMessage
+import os
 
 logger = logging.getLogger(__name__)
 templates = Jinja2Templates(directory="templates")
 
 class ChatHandler:
     def __init__(self):
+        api_key = os.environ.get("SHOPIFY_API_KEY")
+        if not api_key:
+            raise ValueError("SHOPIFY_API_KEY environment variable not set")
         self.llm = ChatOpenAI(
             model="gpt-4o",
             temperature=0,
-            api_key="key"
+            api_key=api_key
         )
         self.shopify_tools = ShopifyTools()
         self.tools = self.shopify_tools.get_tools()
