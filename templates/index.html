@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopify Assistant</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .chat-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            min-height: 400px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .message {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .user-message {
+            background-color: #007bff;
+            color: white;
+            margin-left: 20%;
+        }
+        .assistant-message {
+            background-color: #e9ecef;
+            color: #333;
+            margin-right: 20%;
+        }
+        .system-message {
+            background-color: #ffc107;
+            color: #333;
+            font-style: italic;
+            font-size: 0.9em;
+        }
+        .input-container {
+            display: flex;
+            gap: 10px;
+        }
+        .input-container input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        .input-container button {
+            padding: 12px 24px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .input-container button:hover {
+            background-color: #0056b3;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>Shopify Assistant</h1>
+    
+    <div class="chat-container" id="chatContainer">
+        {% if chat_history %}
+            {% for message in chat_history %}
+                <div class="message {% if message.role == 'user' %}user-message{% elif message.role == 'assistant' %}assistant-message{% else %}system-message{% endif %}">
+                    <strong>{{ message.role|title }}:</strong> {{ message.content }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+    
+    <form method="POST" action="/chat" id="chatForm">
+        <div class="input-container">
+            <input type="text" name="user_input" placeholder="Ask me about products, cart, or policies..." required>
+            <button type="submit">Send</button>
+        </div>
+        <input type="hidden" name="chat_history" id="chatHistory" value="{{ chat_history|tojson if chat_history else '' }}">
+    </form>
+
+    <script>
+        // Auto-scroll to bottom of chat container
+        function scrollToBottom() {
+            const container = document.getElementById('chatContainer');
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        // Scroll to bottom when page loads
+        window.onload = function() {
+            scrollToBottom();
+        };
+        
+        // Handle form submission
+        document.getElementById('chatForm').addEventListener('submit', function(e) {
+            const input = document.querySelector('input[name="user_input"]');
+            if (!input.value.trim()) {
+                e.preventDefault();
+                return;
+            }
+        });
+    </script>
+</body>
+</html> 
